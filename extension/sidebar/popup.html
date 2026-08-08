@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Poised Coach</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">Poised</div>
+      <p class="tagline">Live coaching for browser meetings</p>
+    </header>
+
+    <section class="block">
+      <label for="userId">User ID</label>
+      <input id="userId" type="text" placeholder="local-dev-user" />
+    </section>
+
+    <section class="block">
+      <label for="deckFile">Presentation deck (optional)</label>
+      <input id="deckFile" type="file" accept=".pptx,.pdf" />
+      <div id="deckStatus" class="muted"></div>
+    </section>
+
+    <section class="block actions">
+      <button id="startBtn" class="primary">Start coaching</button>
+      <button id="stopBtn" class="ghost" disabled>End session</button>
+    </section>
+
+    <section id="live" class="block scores hidden">
+      <h2>Live</h2>
+      <div class="grid">
+        <div class="metric fast">
+          <span class="label">WPM</span>
+          <span id="wpm" class="value">—</span>
+        </div>
+        <div class="metric fast">
+          <span class="label">Fillers / min</span>
+          <span id="fillers" class="value">—</span>
+        </div>
+        <div class="metric slow">
+          <span class="label">Clarity</span>
+          <span id="clarity" class="value">—</span>
+        </div>
+        <div class="metric slow">
+          <span class="label">Energy</span>
+          <span id="energy" class="value">—</span>
+        </div>
+      </div>
+      <div id="flag" class="flag hidden"></div>
+      <div id="slideMatch" class="muted"></div>
+    </section>
+
+    <section id="report" class="block report hidden">
+      <h2>Session report</h2>
+      <p id="summary"></p>
+      <ul id="tips"></ul>
+      <p id="trends" class="muted"></p>
+    </section>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,110 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  deck-ingest:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE_DIR: services/deck-ingest-service
+        PORT: "8003"
+    env_file: ../.env
+    environment:
+      PORT: "8003"
+      MONGODB_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8003:8003"
+    depends_on:
+      - mongo
+
+  asr:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE_DIR: services/asr-service
+        PORT: "8002"
+    env_file: ../.env
+    environment:
+      PORT: "8002"
+      MONGODB_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8002:8002"
+    depends_on:
+      - mongo
+
+  analysis:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE_DIR: services/analysis-service
+        PORT: "8004"
+    env_file: ../.env
+    environment:
+      PORT: "8004"
+      MONGODB_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8004:8004"
+    depends_on:
+      - mongo
+
+  report:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE_DIR: services/report-service
+        PORT: "8005"
+    env_file: ../.env
+    environment:
+      PORT: "8005"
+      MONGODB_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8005:8005"
+    depends_on:
+      - mongo
+
+  ingest-gateway:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE_DIR: services/ingest-gateway
+        PORT: "8001"
+    env_file: ../.env
+    environment:
+      PORT: "8001"
+      MONGODB_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379/0
+      ASR_SERVICE_URL: http://asr:8002
+      DECK_INGEST_URL: http://deck-ingest:8003
+      ANALYSIS_SERVICE_URL: http://analysis:8004
+      REPORT_SERVICE_URL: http://report:8005
+      INGEST_GATEWAY_URL: http://localhost:8001
+      INGEST_GATEWAY_WS_URL: ws://localhost:8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      - mongo
+      - redis
+      - asr
+      - analysis
+      - report
+
+volumes:
+  mongo_data:
